@@ -11,6 +11,9 @@ enum class Mode {
 
     /** Flag + type the country's name. */
     TYPE,
+
+    /** A pie chart of the flag's colours + 3 random country names. */
+    COLOURS,
 }
 
 data class Question(
@@ -31,7 +34,7 @@ class OptionPicker(
     fun options(target: Country, mode: Mode): List<Country> {
         if (mode == Mode.TYPE) return emptyList()
         val wrong = when (mode) {
-            Mode.EASY -> randomOthers(target, OPTIONS_PER_QUESTION - 1, emptySet())
+            Mode.EASY, Mode.COLOURS -> randomOthers(target, OPTIONS_PER_QUESTION - 1, emptySet())
             Mode.HARD -> lookalikes(target)
             Mode.TYPE -> emptyList()
         }

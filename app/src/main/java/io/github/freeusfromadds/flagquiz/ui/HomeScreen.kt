@@ -39,6 +39,7 @@ private val modes = listOf(
     ModeInfo(Mode.EASY, "Pick the country", "See a flag, choose from 3 countries."),
     ModeInfo(Mode.HARD, "Look-alikes", "The 3 choices have similar flags. Ireland or Côte d'Ivoire?"),
     ModeInfo(Mode.TYPE, "Type the name", "No choices. Small typos are forgiven."),
+    ModeInfo(Mode.COLOURS, "Colour mix", "Only the flag's colours and how much of each. Which flag is it?"),
 )
 
 @Composable

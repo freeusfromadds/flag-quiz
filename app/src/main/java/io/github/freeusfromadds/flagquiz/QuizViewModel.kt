@@ -27,6 +27,8 @@ data class Feedback(
     val chosen: Country? = null,
     /** Extra line for type mode, e.g. "Close enough: Colombia". */
     val message: String? = null,
+    /** Type mode: the other country the player typed, so its flag can be shown for comparison. */
+    val guessed: Country? = null,
 )
 
 /**
@@ -83,7 +85,8 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
         r.answer(correct)
         feedback = Feedback(correct = correct, chosen = option)
         roundVersion++
-        if (correct) scheduleNext()
+        // In colour mode, leave time to look at the flag that is revealed.
+        if (correct) scheduleNext(if (r.mode == Mode.COLOURS) 1600 else 700)
     }
 
     fun submitTyped(text: String) {
@@ -98,8 +101,8 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
             MatchResult.CloseEnough -> Feedback(true, message = "Close enough: ${q.country.name}")
             is MatchResult.Wrong -> Feedback(
                 false,
-                message = result.guessed?.let { "That's ${it.name}. This is ${q.country.name}." }
-                    ?: "It's ${q.country.name}.",
+                message = "It's ${q.country.name}.",
+                guessed = result.guessed,
             )
         }
         roundVersion++

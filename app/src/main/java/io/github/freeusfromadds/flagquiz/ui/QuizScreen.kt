@@ -46,6 +46,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.freeusfromadds.flagquiz.QuizViewModel
+import io.github.freeusfromadds.flagquiz.core.Colours
 import io.github.freeusfromadds.flagquiz.core.Country
 import io.github.freeusfromadds.flagquiz.core.Mode
 
@@ -82,7 +83,11 @@ fun QuizScreen(vm: QuizViewModel) {
                 )
                 Spacer(Modifier.height(16.dp))
 
-                FlagImage(question.country.code, Modifier.fillMaxWidth())
+                if (round.mode == Mode.COLOURS && feedback == null) {
+                    ColourPie(Colours.of(question.country.code), Modifier.fillMaxWidth())
+                } else {
+                    FlagImage(question.country.code, Modifier.fillMaxWidth())
+                }
 
                 Spacer(Modifier.height(24.dp))
 
@@ -98,6 +103,20 @@ fun QuizScreen(vm: QuizViewModel) {
                             onClick = { vm.choose(option) },
                         )
                         Spacer(Modifier.height(10.dp))
+                    }
+                }
+
+                feedback?.guessed?.let { other ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(top = 12.dp),
+                    ) {
+                        FlagImage(other.code, Modifier.size(width = 64.dp, height = 48.dp), contentDescription = null)
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            "That's ${other.name}",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
                     }
                 }
 

@@ -26,10 +26,31 @@ class CountriesTest {
     }
 }
 
+class ColoursTest {
+    @Test
+    fun `every flag has a colour composition that adds up to 1`() {
+        for (c in Countries.all) {
+            val shares = Colours.of(c.code)
+            assertTrue(shares.size >= 2, "${c.code} has ${shares.size} colours")
+            assertEquals(1f, shares.sumOf { it.share.toDouble() }.toFloat(), 0.01f, c.code)
+            assertEquals(shares.sortedByDescending { it.share }, shares, c.code)
+        }
+    }
+
+    @Test
+    fun `simple tricolours split into thirds`() {
+        for (code in listOf("fr", "ci", "it")) {
+            val shares = Colours.of(code)
+            assertEquals(3, shares.size, code)
+            shares.forEach { assertEquals(1f / 3, it.share, 0.01f, code) }
+        }
+    }
+}
+
 class QuizTest {
     @Test
     fun `options contain the answer and no duplicates in every mode`() {
-        for (mode in listOf(Mode.EASY, Mode.HARD)) {
+        for (mode in listOf(Mode.EASY, Mode.HARD, Mode.COLOURS)) {
             for (excludeOthers in listOf(false, true)) {
                 val pool = Countries.pool(!excludeOthers)
                 val picker = OptionPicker(pool, Random(1))
