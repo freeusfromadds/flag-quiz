@@ -6,13 +6,14 @@ The only extra is a discreet "Buy me a coffee" link on the home screen.
 
 Inspired by [flaglearn.eu](https://www.flaglearn.eu/play).
 
-## The three modes
+## The four modes
 
 | Mode | What happens |
 | --- | --- |
 | **Pick the country** | A flag and 3 random country names. Tap the right one. |
 | **Look-alikes** | A flag and 3 countries whose flags look similar (Ireland / Côte d'Ivoire / Italy, Chad / Romania, Indonesia / Monaco...). |
-| **Type the name** | Type the country's name. Accents, capitals and small typos are forgiven, alternate names work ("Ivory Coast", "Holland", "Czech Republic"), but another real country's name never counts. |
+| **Type the name** | Type the country's name. Accents, capitals and small typos are forgiven, alternate names work ("Ivory Coast", "Holland", "Czech Republic"), but another real country's name never counts. If you type another country, its flag is shown next to the answer so you can compare. |
+| **Colour mix** | No flag, only a pie chart of its colours and how much area each covers. Pick the country from 3; the flag is revealed after you answer. |
 
 Each round shows every flag once in random order. At the end you see the flags you missed
 and can practise just those. Your best streak per mode is saved on the phone.
@@ -105,6 +106,8 @@ Before publishing, change `applicationId` in `app/build.gradle.kts` if you want 
 - **Buy Me a Coffee link:** edit `coffee_url` in `app/src/main/res/values/strings.xml`. Leave it empty to hide the button.
 - **Look-alike groups:** edit `lookalikeGroups` in `core/.../Lookalikes.kt`. Hard mode uses these first,
   then falls back to flags whose colours are closest (computed from the images into `AutoLookalikes.kt`).
+- **Colour mix data:** `ColourCompositions.kt` is generated from the flag images by the same script
+  (each flag's main colours and their share of the area; colours under 1% are left out).
 - **Names and alternate names:** edit `Countries.kt`.
 - **Add a country or update the flags:** add it to `Countries.kt`, then regenerate the images:
 
