@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Flag Quiz</string>
+    <!-- Replace with your own Buy Me a Coffee page. Leave empty to hide the button. -->
+    <string name="coffee_url" translatable="false">https://buymeacoffee.com/your-name-here</string>
+</resources>
