@@ -18,6 +18,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.freeusfromadds.flagquiz.QuizViewModel
 import io.github.freeusfromadds.flagquiz.R
+import io.github.freeusfromadds.flagquiz.ThemeChoice
 import io.github.freeusfromadds.flagquiz.core.Countries
 import io.github.freeusfromadds.flagquiz.core.Mode
 
@@ -108,6 +112,20 @@ fun HomeScreen(vm: QuizViewModel) {
                         )
                     }
                     Switch(checked = vm.includeOtherTerritories, onCheckedChange = vm::setIncludeOthers)
+                }
+
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Appearance", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    SingleChoiceSegmentedButtonRow {
+                        ThemeChoice.entries.forEachIndexed { i, choice ->
+                            SegmentedButton(
+                                selected = vm.theme == choice,
+                                onClick = { vm.setThemeChoice(choice) },
+                                shape = SegmentedButtonDefaults.itemShape(i, ThemeChoice.entries.size),
+                            ) { Text(choice.label) }
+                        }
+                    }
                 }
 
                 if (coffeeUrl.isNotBlank()) {

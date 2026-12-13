@@ -1,10 +1,14 @@
 package io.github.freeusfromadds.flagquiz
 
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.freeusfromadds.flagquiz.ui.FlagQuizTheme
 import io.github.freeusfromadds.flagquiz.ui.HomeScreen
@@ -16,8 +20,22 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            FlagQuizTheme {
-                val vm: QuizViewModel = viewModel()
+            val vm: QuizViewModel = viewModel()
+            val dark = when (vm.theme) {
+                ThemeChoice.SYSTEM -> isSystemInDarkTheme()
+                ThemeChoice.LIGHT -> false
+                ThemeChoice.DARK -> true
+            }
+            // Status bar and navigation bar icons follow the app's theme, not just the phone's.
+            LaunchedEffect(dark) {
+                val style = if (dark) {
+                    SystemBarStyle.dark(Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
+            FlagQuizTheme(dark = dark) {
                 when (vm.screen) {
                     Screen.HOME -> HomeScreen(vm)
                     Screen.QUIZ -> {

@@ -20,6 +20,9 @@ import kotlinx.coroutines.launch
 
 enum class Screen { HOME, QUIZ, RESULTS }
 
+/** Light/dark appearance. SYSTEM follows the phone's setting. */
+enum class ThemeChoice(val label: String) { SYSTEM("Auto"), LIGHT("Light"), DARK("Dark") }
+
 /** What the player just answered, shown until they move on. */
 data class Feedback(
     val correct: Boolean,
@@ -32,8 +35,8 @@ data class Feedback(
 )
 
 /**
- * Holds the app's state. Survives screen rotation. Stores only two things on
- * the phone: the "include other territories" switch and best streaks.
+ * Holds the app's state. Survives screen rotation. Stores only settings and
+ * best streaks on the phone.
  */
 class QuizViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -45,6 +48,11 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
         private set
 
     var includeOtherTerritories by mutableStateOf(prefs.getBoolean(KEY_INCLUDE_OTHERS, true))
+        private set
+
+    var theme by mutableStateOf(
+        ThemeChoice.entries.firstOrNull { it.name == prefs.getString(KEY_THEME, null) } ?: ThemeChoice.SYSTEM,
+    )
         private set
 
     var round: QuizRound? by mutableStateOf(null)
@@ -65,6 +73,11 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
     fun setIncludeOthers(include: Boolean) {
         includeOtherTerritories = include
         prefs.edit().putBoolean(KEY_INCLUDE_OTHERS, include).apply()
+    }
+
+    fun setThemeChoice(choice: ThemeChoice) {
+        theme = choice
+        prefs.edit().putString(KEY_THEME, choice.name).apply()
     }
 
     /** Starts a round with every flag, or only [flags] (to practise misses). */
@@ -155,5 +168,6 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
 
     private companion object {
         const val KEY_INCLUDE_OTHERS = "include_other_territories"
+        const val KEY_THEME = "theme"
     }
 }

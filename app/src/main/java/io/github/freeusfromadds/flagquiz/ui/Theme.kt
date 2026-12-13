@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -27,9 +28,15 @@ import androidx.compose.ui.unit.dp
 val CorrectGreen = Color(0xFF2E7D32)
 val WrongRed = Color(0xFFC62828)
 
+private val isDarkBackground: Boolean
+    @Composable get() = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+/** Green/red for text, lighter in dark mode so it stays readable. */
+val correctText: Color @Composable get() = if (isDarkBackground) Color(0xFF81C784) else CorrectGreen
+val wrongText: Color @Composable get() = if (isDarkBackground) Color(0xFFEF9A9A) else WrongRed
+
 @Composable
-fun FlagQuizTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun FlagQuizTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val context = LocalContext.current
     val colors = when {
         Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
@@ -59,7 +66,9 @@ fun FlagImage(code: String, modifier: Modifier = Modifier, contentDescription: S
         modifier = modifier
             .aspectRatio(4f / 3f)
             .clip(RoundedCornerShape(6.dp))
-            // Thin outline so white parts of a flag (Japan, Cyprus...) stay visible.
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp)),
+            // Thin outline so the flag's edge stays visible when it touches a
+            // similar background: white flags (Japan, Cyprus) in light mode,
+            // dark ones in dark mode.
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), RoundedCornerShape(6.dp)),
     )
 }

@@ -123,7 +123,7 @@ fun QuizScreen(vm: QuizViewModel) {
                 feedback?.message?.let {
                     Text(
                         it,
-                        color = if (feedback.correct) CorrectGreen else WrongRed,
+                        color = if (feedback.correct) correctText else wrongText,
                         style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(top = 12.dp),
@@ -201,7 +201,7 @@ private fun TypeAnswer(vm: QuizViewModel, questionCode: String) {
             ) { Text("Check") }
         }
     } else if (vm.feedback?.correct == true && vm.feedback?.message == null) {
-        Text("Correct!", color = CorrectGreen, style = MaterialTheme.typography.titleMedium)
+        Text("Correct!", color = correctText, style = MaterialTheme.typography.titleMedium)
     }
 }
 
