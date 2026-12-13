@@ -7,7 +7,10 @@ plugins {
 
 android {
     namespace = "io.github.freeusfromadds.flagquiz"
-    compileSdk = 37
+    compileSdk {
+        // Android 17 (API 37), minor release 2. Recent Compose libraries need at least 37.1.
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "io.github.freeusfromadds.flagquiz"
