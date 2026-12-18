@@ -135,7 +135,7 @@ object Countries {
         Country("mh", "Marshall Islands"),
         Country("mr", "Mauritania"),
         Country("mu", "Mauritius"),
-        Country("mx", "Mexico"),
+        Country("mx", "Mexico", listOf("México")),
         Country("fm", "Micronesia"),
         Country("md", "Moldova"),
         Country("mc", "Monaco"),
