@@ -47,7 +47,7 @@ fun FlagQuizTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable ()
 }
 
 private object FlagCache {
-    val cache = LruCache<String, ImageBitmap>(24)
+    val cache = LruCache<String, ImageBitmap>(64)
 }
 
 /** Shows the bundled flag image for an ISO country [code]. */

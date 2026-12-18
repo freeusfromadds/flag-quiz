@@ -130,7 +130,7 @@ fun QuizScreen(vm: QuizViewModel) {
                     )
                 }
 
-                if (feedback != null && !feedback.correct) {
+                if (feedback != null && (!feedback.correct || vm.advanceDelayMs == null)) {
                     Spacer(Modifier.height(16.dp))
                     Button(onClick = vm::next, modifier = Modifier.fillMaxWidth()) { Text("Next") }
                 }

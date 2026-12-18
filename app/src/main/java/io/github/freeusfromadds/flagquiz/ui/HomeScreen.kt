@@ -18,10 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,10 +27,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.freeusfromadds.flagquiz.MIN_COUNTRIES
 import io.github.freeusfromadds.flagquiz.QuizViewModel
 import io.github.freeusfromadds.flagquiz.R
-import io.github.freeusfromadds.flagquiz.ThemeChoice
-import io.github.freeusfromadds.flagquiz.core.Countries
 import io.github.freeusfromadds.flagquiz.core.Mode
 
 private data class ModeInfo(val mode: Mode, val title: String, val description: String)
@@ -50,7 +45,8 @@ private val modes = listOf(
 fun HomeScreen(vm: QuizViewModel) {
     val context = LocalContext.current
     val coffeeUrl = stringResource(R.string.coffee_url)
-    val flagCount = Countries.pool(vm.includeOtherTerritories).size
+    val flagCount = vm.pool.size
+    val canPlay = flagCount >= MIN_COUNTRIES
 
     Scaffold { padding ->
         Column(
@@ -62,15 +58,23 @@ fun HomeScreen(vm: QuizViewModel) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(Modifier.widthIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = vm::openSettings) { Text("⚙ Settings") }
+                }
                 Text(
-                    stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    "$flagCount flags. Every flag once per round.",
+                    if (canPlay) {
+                        "$flagCount flags. Every flag once per round."
+                    } else {
+                        "Choose at least $MIN_COUNTRIES countries in Settings to play."
+                    },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (canPlay) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
                 )
                 Spacer(Modifier.height(8.dp))
 
@@ -78,7 +82,7 @@ fun HomeScreen(vm: QuizViewModel) {
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { vm.start(info.mode) },
+                            .clickable(enabled = canPlay) { vm.start(info.mode) },
                     ) {
                         Column(Modifier.padding(16.dp)) {
                             Text(info.title, style = MaterialTheme.typography.titleLarge)
@@ -92,38 +96,6 @@ fun HomeScreen(vm: QuizViewModel) {
                                     modifier = Modifier.padding(top = 4.dp),
                                 )
                             }
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(8.dp))
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { vm.setIncludeOthers(!vm.includeOtherTerritories) },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Include other territories", style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            Countries.otherTerritories.joinToString { it.name },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Switch(checked = vm.includeOtherTerritories, onCheckedChange = vm::setIncludeOthers)
-                }
-
-                Spacer(Modifier.height(8.dp))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Appearance", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    SingleChoiceSegmentedButtonRow {
-                        ThemeChoice.entries.forEachIndexed { i, choice ->
-                            SegmentedButton(
-                                selected = vm.theme == choice,
-                                onClick = { vm.setThemeChoice(choice) },
-                                shape = SegmentedButtonDefaults.itemShape(i, ThemeChoice.entries.size),
-                            ) { Text(choice.label) }
                         }
                     }
                 }

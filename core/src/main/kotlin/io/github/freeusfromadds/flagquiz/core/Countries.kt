@@ -220,24 +220,27 @@ object Countries {
     )
 
     /**
-     * UN observer states and partially recognised countries.
-     *
-     * Kept separate on purpose so it is easy to change: edit this list freely.
-     * The app has a switch on the home screen to include or exclude it.
+     * Countries that are not UN members: Vatican City and Palestine are UN
+     * observer states; Kosovo and Taiwan are recognised by some countries.
+     * Kept as a separate list only so it is easy to see and edit; in the app
+     * they are ordinary countries and can be switched on or off in Settings.
      */
-    val otherTerritories: List<Country> = listOf(
+    val nonMembers: List<Country> = listOf(
         Country("va", "Vatican City", listOf("Vatican", "Holy See")),
         Country("ps", "Palestine"),
         Country("xk", "Kosovo"),
         Country("tw", "Taiwan"),
     )
 
-    val all: List<Country> = unMembers + otherTerritories
+    val all: List<Country> = (unMembers + nonMembers).sortedBy { AnswerMatcher.normalize(it.name) }
 
     private val byCode: Map<String, Country> = all.associateBy { it.code }
 
     fun byCode(code: String): Country? = byCode[code]
 
-    fun pool(includeOtherTerritories: Boolean): List<Country> =
-        if (includeOtherTerritories) all else unMembers
+    /** Every country except the [excluded] codes. */
+    fun pool(excluded: Set<String> = emptySet()): List<Country> =
+        all.filter { it.code !in excluded }
+
+    fun inRegion(region: Region): List<Country> = all.filter { Regions.of(it.code) == region }
 }

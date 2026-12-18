@@ -21,12 +21,15 @@ and can practise just those. Your best streak per mode is saved on the phone.
 ## Which countries are included
 
 - The **193 UN member states**.
-- A separate, switchable list of **other territories**: Vatican City and Palestine (UN observer states),
-  Kosovo and Taiwan (partially recognised). There is a switch on the home screen to include or exclude them.
+- **Vatican City, Palestine, Kosovo and Taiwan**, which are not UN members (the first two are UN observer states).
 
-Both lists live in
-[`core/src/main/kotlin/.../core/Countries.kt`](core/src/main/kotlin/io/github/freeusfromadds/flagquiz/core/Countries.kt).
-`otherTerritories` is kept apart on purpose so you can edit it however you like.
+In **Settings** you can choose which countries are in the quiz, by region (Africa, Asia, Europe,
+North & Central America, South America, Oceania) or one by one. Settings also has the light/dark
+appearance and how quickly the next flag appears after a correct answer.
+
+The country lists live in
+[`core/src/main/kotlin/.../core/Countries.kt`](core/src/main/kotlin/io/github/freeusfromadds/flagquiz/core/Countries.kt)
+(`unMembers` and `nonMembers`), and the regions in `Regions.kt`.
 
 ## Project layout
 

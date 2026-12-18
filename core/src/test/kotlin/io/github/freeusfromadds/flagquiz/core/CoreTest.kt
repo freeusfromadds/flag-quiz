@@ -14,6 +14,12 @@ class CountriesTest {
     }
 
     @Test
+    fun `every country is in exactly one region`() {
+        assertEquals(Countries.all.map { it.code }.sorted(), Region.entries.flatMap { Countries.inRegion(it) }.map { it.code }.sorted())
+        assertEquals(Countries.all.size, Regions.codes.values.sumOf { it.size })
+    }
+
+    @Test
     fun `every lookalike code is a known country`() {
         for (code in lookalikeGroups.flatten() + autoLookalikes.keys + autoLookalikes.values.flatten()) {
             assertTrue(Countries.byCode(code) != null, "unknown code $code")
@@ -51,8 +57,8 @@ class QuizTest {
     @Test
     fun `options contain the answer and no duplicates in every mode`() {
         for (mode in listOf(Mode.EASY, Mode.HARD, Mode.COLOURS)) {
-            for (excludeOthers in listOf(false, true)) {
-                val pool = Countries.pool(!excludeOthers)
+            for (excluded in listOf(emptySet(), Countries.nonMembers.map { it.code }.toSet())) {
+                val pool = Countries.pool(excluded)
                 val picker = OptionPicker(pool, Random(1))
                 for (c in pool) {
                     val opts = picker.options(c, mode)

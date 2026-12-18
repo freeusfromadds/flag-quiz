@@ -18,10 +18,20 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-enum class Screen { HOME, QUIZ, RESULTS }
+enum class Screen { HOME, QUIZ, RESULTS, SETTINGS }
 
 /** Light/dark appearance. SYSTEM follows the phone's setting. */
 enum class ThemeChoice(val label: String) { SYSTEM("Auto"), LIGHT("Light"), DARK("Dark") }
+
+/**
+ * How long a correct answer stays on screen before the next flag.
+ * null means "wait until I tap Next".
+ */
+val ADVANCE_DELAYS_MS: List<Long?> = listOf(300L, 500L, 800L, 1200L, 1600L, 2000L, 3000L, null)
+private const val DEFAULT_DELAY_INDEX = 2
+
+/** A quiz needs at least this many countries, for the 3 choices. */
+const val MIN_COUNTRIES = 3
 
 /** What the player just answered, shown until they move on. */
 data class Feedback(
@@ -47,8 +57,19 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
     var screen by mutableStateOf(Screen.HOME)
         private set
 
-    var includeOtherTerritories by mutableStateOf(prefs.getBoolean(KEY_INCLUDE_OTHERS, true))
+    /** Codes of the countries switched off in Settings. Everything else is in the quiz. */
+    var excluded: Set<String> by mutableStateOf(prefs.getStringSet(KEY_EXCLUDED, emptySet())!!.toSet())
         private set
+
+    /** Index into [ADVANCE_DELAYS_MS]. */
+    var advanceDelayIndex by mutableIntStateOf(
+        prefs.getInt(KEY_DELAY, DEFAULT_DELAY_INDEX).coerceIn(0, ADVANCE_DELAYS_MS.lastIndex),
+    )
+        private set
+
+    val advanceDelayMs: Long? get() = ADVANCE_DELAYS_MS[advanceDelayIndex]
+
+    val pool: List<Country> get() = Countries.pool(excluded)
 
     var theme by mutableStateOf(
         ThemeChoice.entries.firstOrNull { it.name == prefs.getString(KEY_THEME, null) } ?: ThemeChoice.SYSTEM,
@@ -70,9 +91,18 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
 
     fun bestStreak(mode: Mode): Int = prefs.getInt(bestKey(mode), 0)
 
-    fun setIncludeOthers(include: Boolean) {
-        includeOtherTerritories = include
-        prefs.edit().putBoolean(KEY_INCLUDE_OTHERS, include).apply()
+    fun setIncluded(codes: Collection<String>, include: Boolean) {
+        excluded = if (include) excluded - codes.toSet() else excluded + codes
+        prefs.edit().putStringSet(KEY_EXCLUDED, excluded).apply()
+    }
+
+    fun setAdvanceDelay(index: Int) {
+        advanceDelayIndex = index.coerceIn(0, ADVANCE_DELAYS_MS.lastIndex)
+        prefs.edit().putInt(KEY_DELAY, advanceDelayIndex).apply()
+    }
+
+    fun openSettings() {
+        screen = Screen.SETTINGS
     }
 
     fun setThemeChoice(choice: ThemeChoice) {
@@ -82,7 +112,8 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Starts a round with every flag, or only [flags] (to practise misses). */
     fun start(mode: Mode, flags: List<Country>? = null) {
-        val pool = Countries.pool(includeOtherTerritories)
+        val pool = pool
+        if (pool.size < MIN_COUNTRIES) return
         round = QuizRound(mode, flags ?: pool, pool)
         feedback = null
         newBest = false
@@ -98,8 +129,8 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
         r.answer(correct)
         feedback = Feedback(correct = correct, chosen = option)
         roundVersion++
-        // In colour mode, leave time to look at the flag that is revealed.
-        if (correct) scheduleNext(if (r.mode == Mode.COLOURS) 1600 else 700)
+        // In colour mode, leave a little more time to look at the revealed flag.
+        if (correct) scheduleNext(extraMs = if (r.mode == Mode.COLOURS) 800 else 0)
     }
 
     fun submitTyped(text: String) {
@@ -119,7 +150,7 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
         roundVersion++
-        if (correct) scheduleNext(if (result == MatchResult.CloseEnough) 1500 else 700)
+        if (correct) scheduleNext(extraMs = if (result == MatchResult.CloseEnough) 800 else 0)
     }
 
     /** "I don't know" in type mode. */
@@ -148,10 +179,11 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
         screen = Screen.HOME
     }
 
-    private fun scheduleNext(delayMs: Long = 700) {
+    private fun scheduleNext(extraMs: Long = 0) {
         autoAdvance?.cancel()
+        val delayMs = advanceDelayMs ?: return // "Tap to continue": wait for Next.
         autoAdvance = viewModelScope.launch {
-            delay(delayMs)
+            delay(delayMs + extraMs)
             next()
         }
     }
@@ -167,7 +199,8 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
     private fun bestKey(mode: Mode) = "best_streak_${mode.name}"
 
     private companion object {
-        const val KEY_INCLUDE_OTHERS = "include_other_territories"
+        const val KEY_EXCLUDED = "excluded_countries"
+        const val KEY_DELAY = "advance_delay_index"
         const val KEY_THEME = "theme"
     }
 }
