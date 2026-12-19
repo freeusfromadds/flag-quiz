@@ -1,5 +1,6 @@
 package io.github.freeusfromadds.flagquiz
 
+import android.app.Activity
 import android.app.Application
 import android.content.Context
 import androidx.compose.runtime.getValue
@@ -18,7 +19,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-enum class Screen { HOME, QUIZ, RESULTS, SETTINGS }
+enum class Screen { HOME, QUIZ, RESULTS, SETTINGS, TIPS }
 
 /** Light/dark appearance. SYSTEM follows the phone's setting. */
 enum class ThemeChoice(val label: String) { SYSTEM("Auto"), LIGHT("Light"), DARK("Dark") }
@@ -103,6 +104,39 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openSettings() {
         screen = Screen.SETTINGS
+    }
+
+    // ---- Tips (Google Play) ----
+
+    var tipState: TipState by mutableStateOf(TipState.Loading)
+        private set
+
+    /** Thank-you or pending message after a tip, or null. */
+    var tipMessage: String? by mutableStateOf(null)
+        private set
+
+    /** Created the first time the tip screen opens, so Play billing isn't touched otherwise. */
+    private var tipJar: TipJar? = null
+
+    fun openTips() {
+        tipMessage = null
+        screen = Screen.TIPS
+        val jar = tipJar ?: TipJar(
+            getApplication(),
+            onState = { tipState = it },
+            onThanks = { tipMessage = "Thank you so much for the tip! 💛" },
+            onPending = { tipMessage = "Your tip is pending. It goes through once the payment is complete. Thank you!" },
+        ).also { tipJar = it }
+        jar.start()
+    }
+
+    fun tip(activity: Activity, option: TipOption) {
+        tipMessage = null
+        tipJar?.tip(activity, option)
+    }
+
+    override fun onCleared() {
+        tipJar?.close()
     }
 
     fun setThemeChoice(choice: ThemeChoice) {

@@ -111,7 +111,7 @@ fun QuizScreen(vm: QuizViewModel) {
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.padding(top = 12.dp),
                     ) {
-                        FlagImage(other.code, Modifier.size(width = 64.dp, height = 48.dp), contentDescription = null)
+                        FlagImage(other.code, Modifier.size(width = 60.dp, height = 40.dp), contentDescription = null)
                         Spacer(Modifier.width(12.dp))
                         Text(
                             "That's ${other.name}",
@@ -234,7 +234,7 @@ fun ResultsScreen(vm: QuizViewModel) {
                     LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(round.missed, key = { it.code }) { c ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                FlagImage(c.code, Modifier.size(width = 64.dp, height = 48.dp), contentDescription = null)
+                                FlagImage(c.code, Modifier.size(width = 60.dp, height = 40.dp), contentDescription = null)
                                 Spacer(Modifier.width(12.dp))
                                 Text(c.name, style = MaterialTheme.typography.bodyLarge)
                             }

@@ -1,8 +1,5 @@
 package io.github.freeusfromadds.flagquiz.ui
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,7 +20,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -43,8 +39,6 @@ private val modes = listOf(
 
 @Composable
 fun HomeScreen(vm: QuizViewModel) {
-    val context = LocalContext.current
-    val coffeeUrl = stringResource(R.string.coffee_url)
     val flagCount = vm.pool.size
     val canPlay = flagCount >= MIN_COUNTRIES
 
@@ -100,24 +94,13 @@ fun HomeScreen(vm: QuizViewModel) {
                     }
                 }
 
-                if (coffeeUrl.isNotBlank()) {
-                    Spacer(Modifier.height(24.dp))
-                    TextButton(
-                        onClick = {
-                            try {
-                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(coffeeUrl)))
-                            } catch (_: ActivityNotFoundException) {
-                                // No browser installed; nothing to do.
-                            }
-                        },
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                    ) {
-                        Text(
-                            "☕ Buy me a coffee",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                Spacer(Modifier.height(24.dp))
+                TextButton(onClick = vm::openTips, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    Text(
+                        "☕ Leave a tip",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }

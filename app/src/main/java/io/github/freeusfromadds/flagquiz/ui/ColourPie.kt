@@ -33,13 +33,13 @@ import kotlin.math.roundToInt
 
 /**
  * A pie chart of a flag's colours, with a legend of percentages.
- * Takes the same 4:3 space as a flag so the layout doesn't jump.
+ * Takes the same space as a flag so the layout doesn't jump.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ColourPie(colours: List<ColourShare>, modifier: Modifier = Modifier) {
     val outline = MaterialTheme.colorScheme.outline
-    Column(modifier.aspectRatio(4f / 3f), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.aspectRatio(FLAG_BOX_RATIO), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.weight(1f).fillMaxHeight().aspectRatio(1f), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxHeight().aspectRatio(1f)) {
                 val inset = 2.dp.toPx()

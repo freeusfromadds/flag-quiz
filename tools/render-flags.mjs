@@ -1,10 +1,16 @@
-// Renders the flag SVGs from the MIT-licensed "flag-icons" package into the
-// WebP images the app bundles, and computes which flags look alike.
+// Renders the flag SVGs into the WebP images the app bundles, each in its
+// official aspect ratio, and computes which flags look alike and their colours.
+//
+// Sources:
+//   svg-country-flags (public domain, taken from Wikipedia): most flags, with
+//     their real proportions.
+//   flag-icons (MIT): flags that changed after svg-country-flags was last
+//     updated (see OVERRIDES). Those are drawn into the official proportions.
 //
 // You only need this when you add a country or want to update the flags.
 //
 // Usage (from the repository root):
-//   npm install --no-save flag-icons@7.8.0 playwright
+//   npm install --no-save svg-country-flags@1.2.10 flag-icons@7.8.0 playwright
 //   node tools/render-flags.mjs
 //
 // Writes:
@@ -19,7 +25,16 @@ import { createRequire } from "node:module";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const require = createRequire(path.join(root, "package.json"));
-const flagDir = path.join(path.dirname(require.resolve("flag-icons/package.json")), "flags", "4x3");
+const mainDir = path.join(path.dirname(require.resolve("svg-country-flags/package.json")), "svg");
+const iconsDir = path.join(path.dirname(require.resolve("flag-icons/package.json")), "flags", "4x3");
+
+// Flags whose design changed after svg-country-flags 1.2.10. They are taken
+// from flag-icons (drawn at 4:3) and fitted to the official proportions:
+// "stretch" scales the drawing, "crop" cuts equal amounts off top and bottom.
+const OVERRIDES = {
+  sy: "stretch", // Syria, new flag adopted 2025
+  kg: "crop",    // Kyrgyzstan, straight sun rays since 2023
+};
 
 const countriesKt = fs.readFileSync(
   path.join(root, "core/src/main/kotlin/io/github/freeusfromadds/flagquiz/core/Countries.kt"),
@@ -30,7 +45,7 @@ const codes = [...countriesKt.matchAll(/Country\("([a-z]{2})"/g)].map((m) => m[1
 const outDir = path.join(root, "app/src/main/assets/flags");
 fs.mkdirSync(outDir, { recursive: true });
 
-const W = 640, H = 480;   // 4:3, sharp on high-density phones
+const H = 480;            // every flag is 480 px tall; width follows its proportions
 const GW = 16, GH = 12;   // tiny grid used to compare flags
 
 // Set CHROMIUM_PATH to use an existing Chromium instead of `npx playwright install`.
@@ -43,16 +58,34 @@ await page.setContent("<canvas id=c></canvas>");
 const signatures = {};
 const compositions = {};
 for (const code of codes) {
-  const svg = fs.readFileSync(path.join(flagDir, `${code}.svg`), "utf8");
-  const result = await page.evaluate(async ({ svg, W, H, GW, GH }) => {
-    const img = new Image();
-    img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svg)));
-    await img.decode();
+  const svg = fs.readFileSync(path.join(mainDir, `${code}.svg`), "utf8");
+  const override = OVERRIDES[code];
+  const art = override ? fs.readFileSync(path.join(iconsDir, `${code}.svg`), "utf8") : svg;
+  const result = await page.evaluate(async ({ svg, art, override, H, GW, GH }) => {
+    const load = async (text) => {
+      const img = new Image();
+      img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(text)));
+      await img.decode();
+      return img;
+    };
+    const official = await load(svg); // gives the proportions
+    const ratio = official.naturalWidth / official.naturalHeight;
+    const W = Math.round(H * ratio);
+    const img = override ? await load(art) : official;
     const c = document.getElementById("c");
     c.width = W; c.height = H;
     const ctx = c.getContext("2d");
     ctx.clearRect(0, 0, W, H);
-    ctx.drawImage(img, 0, 0, W, H);
+    if (override === "crop") {
+      // flag-icons drawings are 4:3. Draw at full size first, then crop.
+      const full = document.createElement("canvas");
+      full.width = 1280; full.height = 960;
+      full.getContext("2d").drawImage(img, 0, 0, 1280, 960);
+      const sh = 1280 / ratio;
+      ctx.drawImage(full, 0, (960 - sh) / 2, 1280, sh, 0, 0, W, H);
+    } else {
+      ctx.drawImage(img, 0, 0, W, H);
+    }
     const webp = c.toDataURL("image/webp", 0.92);
     const s = document.createElement("canvas");
     s.width = GW; s.height = GH;
@@ -103,7 +136,7 @@ for (const code of codes) {
     colours = colours.map((x) => ({ c: x.c, f: x.f / sum })).sort((a, b) => b.f - a.f);
 
     return { webp, colours, px: Array.from(sctx.getImageData(0, 0, GW, GH).data) };
-  }, { svg, W, H, GW, GH });
+  }, { svg, art, override, H, GW, GH });
   fs.writeFileSync(path.join(outDir, `${code}.webp`), Buffer.from(result.webp.split(",")[1], "base64"));
   signatures[code] = result.px;
   compositions[code] = result.colours;

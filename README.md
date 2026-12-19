@@ -2,7 +2,7 @@
 
 A small Android app for learning the flags of the world.
 No ads, no tracking, no accounts, no internet permission. Everything works offline.
-The only extra is a discreet "Buy me a coffee" link on the home screen.
+The only extra is a discreet "Leave a tip" button on the home screen (tips go through Google Play and unlock nothing).
 
 Inspired by [flaglearn.eu](https://www.flaglearn.eu/play).
 
@@ -36,11 +36,11 @@ The country lists live in
 ```
 app/                       The Android app (Jetpack Compose UI)
   src/main/java/.../       MainActivity, QuizViewModel, ui/ screens
-  src/main/assets/flags/   197 flag images (WebP, generated)
-  src/main/res/values/strings.xml   App name and the Buy Me a Coffee URL
+  src/main/assets/flags/   197 flag images (WebP, real proportions, generated)
+  src/main/java/.../TipJar.kt       Tips through Google Play billing
 core/                      Plain Kotlin: countries, look-alike groups, quiz rules, answer checking
   src/test/                Tests for the above (run on your computer, no phone needed)
-tools/render-flags.mjs     Regenerates the flag images from the flag-icons package
+tools/render-flags.mjs     Regenerates the flag images (see Licences for the sources)
 .github/workflows/         GitHub builds the app and runs the tests on every push
 ```
 
@@ -104,9 +104,40 @@ and a release build. Keep the `.jks` key file and its passwords safe and **never
 already ignores `*.jks` and `*.keystore`). Google Play needs a one-time developer account fee.
 Before publishing, change `applicationId` in `app/build.gradle.kts` if you want a different one: it can never change afterwards.
 
+## Tips (Google Play in-app products)
+
+The "Leave a tip" screen sells three **consumable in-app products** through Google Play. A tip unlocks
+nothing, and the app consumes it right away, so people can tip more than once. Google keeps a service fee
+(15% for most developers). Tips only work when the app was installed from Google Play: on the emulator
+or a sideloaded APK the screen says tips aren't available, and the rest of the app works as normal.
+
+To switch tips on once you publish:
+
+1. Create a [Google Play Console](https://play.google.com/console) developer account (one-time fee) and
+   set up a **payments profile** (Setup > Payments profile) so Google can pay you.
+2. Create the app, then upload a signed release build (see "Publishing later" above) to the
+   **Internal testing** track. Play only lets you create products after a build that uses billing is uploaded.
+3. **Monetize > Products > In-app products > Create product**, three times, with these IDs
+   (they must match exactly):
+
+   | Product ID | Suggested name | Suggested price |
+   | --- | --- | --- |
+   | `tip_small` | Small tip | 0.99 |
+   | `tip_medium` | Medium tip | 2.99 |
+   | `tip_large` | Large tip | 4.99 |
+
+   Set each product to **Active**. The app shows the names and local prices that Play sends, so you can
+   change them later in the Console without a new app version.
+4. To test without being charged, add your Google account under **Settings > License testing**, join
+   your internal test, and install the app from the Play Store link. Test purchases show "Test card, always approves".
+
+Under Google's [Payments policy](https://support.google.com/googleplay/android-developer/answer/10281818),
+anything bought inside a Play app must use Play billing, which is why tips go through Google rather than
+an outside link. If you also publish outside Play (for example F-Droid), that build would need another way to tip.
+
 ## Customising
 
-- **Buy Me a Coffee link:** edit `coffee_url` in `app/src/main/res/values/strings.xml`. Leave it empty to hide the button.
+- **Tip sizes:** the product IDs are in `TIP_PRODUCT_IDS` in `TipJar.kt`; names and prices are set in the Play Console (below).
 - **Look-alike groups:** edit `lookalikeGroups` in `core/.../Lookalikes.kt`. Hard mode uses these first,
   then falls back to flags whose colours are closest (computed from the images into `AutoLookalikes.kt`).
 - **Colour mix data:** `ColourCompositions.kt` is generated from the flag images by the same script
@@ -115,7 +146,7 @@ Before publishing, change `applicationId` in `app/build.gradle.kts` if you want 
 - **Add a country or update the flags:** add it to `Countries.kt`, then regenerate the images:
 
   ```sh
-  npm install --no-save flag-icons@7.8.0 playwright
+  npm install --no-save svg-country-flags@1.2.10 flag-icons@7.8.0 playwright
   npx playwright install chromium
   node tools/render-flags.mjs
   ./gradlew :core:test
@@ -194,8 +225,13 @@ Android Studio uses the same git settings, so commits made from its UI follow th
 
 ## Licences
 
-- **Flag images:** from [flag-icons](https://github.com/lipis/flag-icons) by Panayiotis Lipiridis, MIT licence.
-  The licence text ships inside the app at `app/src/main/assets/licenses/flag-icons-LICENSE.txt`.
+- **Flag images:** shown in each flag's official proportions (Switzerland square, Nepal tall,
+  Qatar long, most others 3:2 or 2:1). Most come from
+  [svg-country-flags](https://github.com/hjnilsson/country-flags), which takes them from Wikipedia and is
+  public domain. Flags that changed since that package was last updated (Syria 2025, Kyrgyzstan 2023) come
+  from [flag-icons](https://github.com/lipis/flag-icons) by Panayiotis Lipiridis, MIT licence, fitted to the
+  official proportions; its licence ships inside the app at `app/src/main/assets/licenses/flag-icons-LICENSE.txt`.
+  When a flag changes in future, add it to `OVERRIDES` in `tools/render-flags.mjs`.
   National flags themselves are generally not protected by copyright, though some countries restrict
   commercial use of their flag or coat of arms; a non-commercial educational quiz is fine.
 - **This app's code:** no licence chosen yet. Add a `LICENSE` file (for example MIT or GPL-3.0) when you decide.

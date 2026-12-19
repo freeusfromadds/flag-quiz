@@ -6,7 +6,10 @@ import android.util.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -50,25 +53,54 @@ private object FlagCache {
     val cache = LruCache<String, ImageBitmap>(64)
 }
 
-/** Shows the bundled flag image for an ISO country [code]. */
+/**
+ * Shows the bundled flag image for an ISO country [code] in its real
+ * proportions, as large as fits in a box of [boxRatio] (width / height),
+ * centred. Square (Switzerland) and tall (Nepal) flags get empty space at the
+ * sides; long flags (Qatar) get space above and below.
+ */
 @Composable
-fun FlagImage(code: String, modifier: Modifier = Modifier, contentDescription: String? = "Flag") {
+fun FlagImage(
+    code: String,
+    modifier: Modifier = Modifier,
+    contentDescription: String? = "Flag",
+    boxRatio: Float = FLAG_BOX_RATIO,
+) {
     val context = LocalContext.current
     val bitmap = remember(code) {
         FlagCache.cache.get(code) ?: context.assets.open("flags/$code.webp").use {
             BitmapFactory.decodeStream(it).asImageBitmap()
         }.also { FlagCache.cache.put(code, it) }
     }
-    Image(
-        bitmap = bitmap,
-        contentDescription = contentDescription,
-        contentScale = ContentScale.Fit,
-        modifier = modifier
-            .aspectRatio(4f / 3f)
-            .clip(RoundedCornerShape(6.dp))
-            // Thin outline so the flag's edge stays visible when it touches a
-            // similar background: white flags (Japan, Cyprus) in light mode,
-            // dark ones in dark mode.
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), RoundedCornerShape(6.dp)),
-    )
+    val ratio = bitmap.width.toFloat() / bitmap.height
+    val shape = RoundedCornerShape(4.dp)
+    // Nepal's flag isn't a rectangle, so an outline would draw a box around it.
+    val rectangular = code != "np"
+    BoxWithConstraints(modifier.aspectRatio(boxRatio), contentAlignment = Alignment.Center) {
+        val fitsWidth = maxWidth / ratio <= maxHeight
+        val w = if (fitsWidth) maxWidth else maxHeight * ratio
+        val h = if (fitsWidth) maxWidth / ratio else maxHeight
+        Image(
+            bitmap = bitmap,
+            contentDescription = contentDescription,
+            contentScale = ContentScale.FillBounds,
+            modifier = Modifier
+                .size(w, h)
+                .then(
+                    if (rectangular) {
+                        Modifier
+                            .clip(shape)
+                            // Thin outline so the flag's edge stays visible when it touches a
+                            // similar background: white flags (Japan, Cyprus) in light mode,
+                            // dark ones in dark mode.
+                            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), shape)
+                    } else {
+                        Modifier
+                    },
+                ),
+        )
+    }
 }
+
+/** Width / height of the space a flag is shown in. Most flags are 3:2. */
+const val FLAG_BOX_RATIO = 3f / 2f

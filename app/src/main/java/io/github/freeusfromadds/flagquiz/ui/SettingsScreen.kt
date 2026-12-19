@@ -161,7 +161,7 @@ fun SettingsScreen(vm: QuizViewModel) {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Checkbox(checked = included, onCheckedChange = { vm.setIncluded(listOf(c.code), it) })
-                            FlagImage(c.code, Modifier.size(width = 40.dp, height = 30.dp), contentDescription = null)
+                            FlagImage(c.code, Modifier.size(width = 36.dp, height = 24.dp), contentDescription = null)
                             Spacer(Modifier.width(12.dp))
                             Text(c.name, style = MaterialTheme.typography.bodyLarge)
                         }

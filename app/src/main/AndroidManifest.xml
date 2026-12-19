@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  No permissions at all: no INTERNET, so the app cannot load ads or send data.
-  The "Buy me a coffee" link opens in the phone's own browser.
+  The app asks for no permissions itself: no INTERNET, so it cannot load ads or
+  send data. The Google Play billing library (used only on the "Leave a tip"
+  screen) adds the permission it needs to talk to the Play Store app.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 

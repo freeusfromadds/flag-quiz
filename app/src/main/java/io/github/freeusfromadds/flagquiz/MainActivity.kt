@@ -15,6 +15,7 @@ import io.github.freeusfromadds.flagquiz.ui.HomeScreen
 import io.github.freeusfromadds.flagquiz.ui.QuizScreen
 import io.github.freeusfromadds.flagquiz.ui.ResultsScreen
 import io.github.freeusfromadds.flagquiz.ui.SettingsScreen
+import io.github.freeusfromadds.flagquiz.ui.TipScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,6 +51,10 @@ class MainActivity : ComponentActivity() {
                     Screen.SETTINGS -> {
                         BackHandler { vm.goHome() }
                         SettingsScreen(vm)
+                    }
+                    Screen.TIPS -> {
+                        BackHandler { vm.goHome() }
+                        TipScreen(vm)
                     }
                 }
             }

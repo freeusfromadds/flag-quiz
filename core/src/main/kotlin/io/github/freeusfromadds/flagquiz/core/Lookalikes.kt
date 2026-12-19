@@ -23,7 +23,8 @@ val lookalikeGroups: List<List<String>> = listOf(
     listOf("hn", "sv", "ni", "gt"),    // Central American blue-white-blue
     listOf("ar", "uy", "sv", "ni"),    // light blue and white
     listOf("jo", "ps", "sd", "kw", "ae"), // pan-Arab colours with a triangle or band
-    listOf("eg", "sy", "iq", "ye"),    // red / white / black
+    listOf("eg", "iq", "ye"),          // red / white / black
+    listOf("sy", "ly", "ps"),          // green / white or red / black
     listOf("at", "lv", "lb", "pe"),    // red-white-red
     listOf("hu", "tj", "ir", "bg"),    // red / white / green horizontal
     listOf("ws", "tw", "mm"),          // red field with a blue canton
